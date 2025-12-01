@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal de Almacén - Versión Tonta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-warehouse"></i> Terminal de Almacén - Versión Tonta</h1>
+            <div class="header-right">
+                <span id="user-name">Almacenero</span>
+                <button class="btn-logout"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </header>
+
+        <main class="main">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="nav">
+                    <button class="nav-btn active" data-view="inventory">
+                        <i class="fas fa-boxes"></i> Inventario
+                    </button>
+                    <button class="nav-btn" data-view="movements">
+                        <i class="fas fa-exchange-alt"></i> Movimientos
+                    </button>
+                    <button class="nav-btn" data-view="alerts">
+                        <i class="fas fa-bell"></i> Alertas
+                    </button>
+                    <button class="nav-btn" data-view="reports">
+                        <i class="fas fa-chart-bar"></i> Reportes
+                    </button>
+                    <button class="nav-btn" data-view="locations">
+                        <i class="fas fa-map-marker-alt"></i> Ubicaciones
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Content -->
+            <section class="content">
+                <!-- Inventory View -->
+                <div id="inventory-view" class="view active">
+                    <div class="view-header">
+                        <h2>Inventario</h2>
+                        <div class="search-box">
+                            <input type="text" id="search-item" placeholder="Buscar artículo...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                    </div>
+
+                    <div class="filters">
+                        <select id="category-filter">
+                            <option value="">Todas las categorías</option>
+                            <option value="MAQUINADO">Maquinado</option>
+                            <option value="PINTURA">Pintura</option>
+                            <option value="FLUIDO_MRO">Fluidos MRO</option>
+                            <option value="HERRAMIENTA">Herramientas</option>
+                            <option value="CONSUMIBLE">Consumibles</option>
+                        </select>
+                        <select id="status-filter">
+                            <option value="">Todos los estados</option>
+                            <option value="OK">Stock OK</option>
+                            <option value="LOW">Stock Bajo</option>
+                            <option value="CRITICAL">Crítico</option>
+                        </select>
+                    </div>
+
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Stock Actual</th>
+                                <th>Mínimo</th>
+                                <th>Máximo</th>
+                                <th>Estado</th>
+                                <th>Ubicación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-tbody">
+                            <tr>
+                                <td>FRESA-R8-12MM</td>
+                                <td>Fresa de Radio 8mm</td>
+                                <td>HERRAMIENTA</td>
+                                <td>Datos no conectados</td>
+                                <td>Datos no conectados</td>
+                                <td>Datos no conectados</td>
+                                <td><span class="badge badge-success">OK</span></td>
+                                <td>Datos no conectados</td>
+                                <td>
+                                    <button class="btn-icon" onclick="editItem('FRESA-R8-12MM')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon" onclick="moveItem('FRESA-R8-12MM')"><i class="fas fa-arrows-alt"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>TORNO-5HP</td>
+                                <td>Torno Industrial 5HP</td>
+                                <td>MAQUINADO</td>
+                                <td>Datos no conectados</td>
+                                <td>Datos no conectados</td>
+                                <td>Datos no conectados</td>
+                                <td><span class="badge badge-warning">BAJO</span></td>
+                                <td>Datos no conectados</td>
+                                <td>
+                                    <button class="btn-icon" onclick="editItem('TORNO-5HP')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon" onclick="moveItem('TORNO-5HP')"><i class="fas fa-arrows-alt"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Movements View -->
+                <div id="movements-view" class="view">
+                    <div class="view-header">
+                        <h2>Movimientos de Inventario</h2>
+                        <button class="btn btn-primary" onclick="newMovement()">
+                            <i class="fas fa-plus"></i> Nuevo Movimiento
+                        </button>
+                    </div>
+
+                    <div class="filters">
+                        <select id="movement-type-filter">
+                            <option value="">Todos los tipos</option>
+                            <option value="ENTRADA">Entrada</option>
+                            <option value="SALIDA">Salida</option>
+                            <option value="AJUSTE">Ajuste</option>
+                            <option value="TRANSFERENCIA">Transferencia</option>
+                        </select>
+                        <input type="date" id="movement-date-filter">
+                    </div>
+
+                    <table class="movements-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Artículo</th>
+                                <th>Cantidad</th>
+                                <th>Desde</th>
+                                <th>Hacia</th>
+                                <th>Usuario</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="movements-tbody">
+                            <tr>
+                                <td>Datos no conectados</td>
+                                <td><span class="badge badge-info">ENTRADA</span></td>
+                                <td>Datos no conectados</td>
+                                <td>Datos no conectados</td>
+                                <td>Datos no conectados</td>
+                                <td>Datos no conectados</td>
+                                <td>Datos no conectados</td>
+                                <td><span class="badge badge-success">Completado</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Alerts View -->
+                <div id="alerts-view" class="view">
+                    <div class="view-header">
+                        <h2>Alertas de Inventario</h2>
+                    </div>
+
+                    <div class="alerts-grid">
+                        <div class="alert-card alert-critical">
+                            <div class="alert-icon"><i class="fas fa-exclamation-circle"></i></div>
+                            <div class="alert-content">
+                                <h3>Stock Crítico</h3>
+                                <p>Datos no conectados</p>
+                            </div>
+                        </div>
+                        <div class="alert-card alert-warning">
+                            <div class="alert-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="alert-content">
+                                <h3>Stock Bajo</h3>
+                                <p>Datos no conectados</p>
+                            </div>
+                        </div>
+                        <div class="alert-card alert-info">
+                            <div class="alert-icon"><i class="fas fa-info-circle"></i></div>
+                            <div class="alert-content">
+                                <h3>Próximo a Vencer</h3>
+                                <p>Datos no conectados</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alerts-list">
+                        <h3>Detalle de Alertas</h3>
+                        <div id="alerts-detail" class="list">
+                            <div class="alert-item alert-critical">
+                                <span class="alert-title">FRESA-PLANA-10MM - Stock Crítico</span>
+                                <span class="alert-value">Datos no conectados</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports View -->
+                <div id="reports-view" class="view">
+                    <div class="view-header">
+                        <h2>Reportes</h2>
+                    </div>
+
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <h3>Rotación de Inventario</h3>
+                            <div id="rotation-chart" class="chart-placeholder">
+                                <canvas id="rotation-canvas"></canvas>
+                                Datos no conectados
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <h3>Movimientos por Tipo</h3>
+                            <div id="movements-chart" class="chart-placeholder">
+                                <canvas id="movements-canvas"></canvas>
+                                Datos no conectados
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <h3>Valor de Inventario</h3>
+                            <div class="stat-box">
+                                <div class="stat-value">Datos no conectados</div>
+                                <div class="stat-label">Valor total en stock</div>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <h3>Artículos Críticos</h3>
+                            <div class="stat-box">
+                                <div class="stat-value">Datos no conectados</div>
+                                <div class="stat-label">Requieren reorden</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Locations View -->
+                <div id="locations-view" class="view">
+                    <div class="view-header">
+                        <h2>Ubicaciones de Almacén</h2>
+                        <button class="btn btn-primary" onclick="newLocation()">
+                            <i class="fas fa-plus"></i> Nueva Ubicación
+                        </button>
+                    </div>
+
+                    <div class="locations-grid">
+                        <div class="location-card">
+                            <h3>Pasillo A</h3>
+                            <div class="location-stats">
+                                <div class="stat">
+                                    <span>Estantes:</span>
+                                    <strong>Datos no conectados</strong>
+                                </div>
+                                <div class="stat">
+                                    <span>Artículos:</span>
+                                    <strong>Datos no conectados</strong>
+                                </div>
+                                <div class="stat">
+                                    <span>Ocupación:</span>
+                                    <strong>Datos no conectados</strong>
+                                </div>
+                            </div>
+                            <button class="btn btn-small" onclick="viewLocation('A')">Ver Detalles</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Item Edit -->
+    <div id="item-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Artículo</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="item-form" class="form">
+                    <div class="form-group">
+                        <label>Código:</label>
+                        <input type="text" id="item-code" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre:</label>
+                        <input type="text" id="item-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Actual:</label>
+                        <input type="number" id="item-stock" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Mínimo:</label>
+                        <input type="number" id="item-min" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Máximo:</label>
+                        <input type="number" id="item-max" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Ubicación:</label>
+                        <input type="text" id="item-location" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Movement -->
+    <div id="movement-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nuevo Movimiento</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="movement-form" class="form">
+                    <div class="form-group">
+                        <label>Tipo de Movimiento:</label>
+                        <select id="movement-type" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="ENTRADA">Entrada</option>
+                            <option value="SALIDA">Salida</option>
+                            <option value="AJUSTE">Ajuste</option>
+                            <option value="TRANSFERENCIA">Transferencia</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Artículo:</label>
+                        <input type="text" id="movement-item" placeholder="Código o nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad:</label>
+                        <input type="number" id="movement-qty" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Desde:</label>
+                        <input type="text" id="movement-from" placeholder="Ubicación origen">
+                    </div>
+                    <div class="form-group">
+                        <label>Hacia:</label>
+                        <input type="text" id="movement-to" placeholder="Ubicación destino">
+                    </div>
+                    <div class="form-group">
+                        <label>Observaciones:</label>
+                        <textarea id="movement-notes" placeholder="Notas..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
